@@ -10,8 +10,6 @@ export interface CreateUserInput {
 
 @Injectable()
 export class UsersService {
-  // Classroom simplification: in a real project inject a repository /
-  // PrismaService here. Data is lost when the server restarts.
   private users: User[] = [];
   private nextId = 1;
 
