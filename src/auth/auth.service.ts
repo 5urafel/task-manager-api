@@ -7,12 +7,14 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service.js';
 import type { RegisterDto } from './dto/register.dto.js';
+import { MailService } from '../mail/mail.service.js';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private readonly mailService: MailService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -28,6 +30,10 @@ export class AuthService {
       passwordHash,
       role: 'user', // never accept a role from public registration input
     });
+
+    // Email is an external service; MailService never throws, so a mail
+    // outage cannot make registration fail after the user was created.
+    await this.mailService.sendWelcomeEmail(user.email, user.name);
 
     // Never return the password or its hash.
     return {
